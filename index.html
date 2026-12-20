@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credenziali Gate House — Reschio Hub</title>
+  <style>
+    :root {
+      --bg: #1e1e1e;
+      --surface: #252525;
+      --surface-2: #2d2d2d;
+      --border: #383838;
+      --text: #f9f9f9;
+      --muted: #b0b0b0;
+      --red: #ee001f;
+      --red-hover: #c9001a;
+      --green: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar ufficiale 64px */
+    .topbar {
+      width: 100%;
+      background: #161616;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      height: 64px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand img {
+      height: 30px;
+      width: auto;
+      display: block;
+    }
+    .brand-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #363636; border-color: var(--red); }
+    .btn-primary {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--red-hover); border-color: var(--red-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    /* Main */
+    main {
+      flex: 1;
+      width: 100%;
+      padding: 24px 16px 40px;
+    }
+    .wrap-login {
+      max-width: 560px;
+      margin: 40px auto 0;
+    }
+    .wrap-app {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--red);
+      border-radius: 8px;
+      padding: 28px 24px;
+    }
+    .login-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .login-card h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.02em;
+    }
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge-login { background: var(--red); color: #ffffff; }
+    .badge-reschio { background: #2c2c2c; color: #f9f9f9; border: 1px solid var(--red); }
+    .badge-gmc { background: #2c2c2c; color: #f9f9f9; border: 1px solid #6b7280; }
+
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin: 0 0 18px; }
+    #pin-input {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #161616;
+      color: var(--text);
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 0.16em;
+    }
+    #pin-input:focus { outline: none; border-color: var(--red); }
+    #lock-error { color: #ff6b7a; font-size: 0.85rem; min-height: 20px; margin-top: 10px; }
+
+    /* Controls */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .app-header h2 { margin: 0; font-size: 1.15rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    #search {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    #search:focus { outline: none; border-color: var(--red); }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-btn.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--red);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .card-title { font-weight: 700; font-size: 1rem; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+    .value-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      word-break: break-all;
+      color: var(--text);
+    }
+    .value a { color: #f9f9f9; text-decoration: underline; text-decoration-color: var(--red); }
+    .meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Footer ufficiale a tutta larghezza */
+    footer {
+      width: 100%;
+      background: #161616;
+      border-top: 1px solid var(--border);
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--red);
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Responsive Desktop ufficiale */
+    @media (min-width: 768px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .brand-title { font-size: 1rem; }
+      .card-title { font-size: 1.06rem; }
+    }
+
+    /* Fix Header Mobile ufficiale (2 righe ordinate) */
+    @media (max-width: 640px) {
+      .topbar-inner {
+        height: auto;
+        min-height: 64px;
+        padding: 10px 14px;
+        flex-wrap: wrap;
+      }
+      .brand { width: 100%; justify-content: space-between; }
+      .topbar-actions { width: 100%; justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="./assets/gmc_standard_dark.png" alt="GMC Defence" />
+        <span class="brand-title">Reschio Hub · Credenziali</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-sm" href="https://gmc-defence-services.github.io/reschio-hub/">← Reschio Hub</a>
+        <button class="btn btn-sm hidden" id="lock-btn" type="button">Blocca</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="lock-screen" class="wrap-login">
+      <div class="login-card">
+        <div class="login-head">
+          <h1>Credenziali Gate House</h1>
+          <span class="badge badge-login">RISERVATO</span>
+        </div>
+        <p class="subtitle">Area riservata Supervisori — Archivio cifrato AES-256</p>
+        <form id="unlock-form">
+          <input id="pin-input" type="password" placeholder="PIN Supervisore" autocomplete="off" required />
+          <button class="btn btn-primary" style="width:100%;" type="submit">Sblocca Archivio</button>
+        </form>
+        <div id="lock-error"></div>
+      </div>
+    </div>
+
+    <div id="app" class="wrap-app hidden">
+      <div class="app-header">
+        <div>
+          <h2>Credenziali Gate House</h2>
+          <div class="subtitle" id="meta-updated" style="margin:4px 0 0;"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <input id="search" type="search" placeholder="Cerca servizio, account, sito..." />
+        <div class="filters">
+          <button class="btn filter-btn active" data-filter="TUTTI" type="button">Tutti</button>
+          <button class="btn filter-btn" data-filter="RESCHIO" type="button">PC Principale Reschio</button>
+          <button class="btn filter-btn" data-filter="GMC" type="button">Laptop GMC</button>
+        </div>
+      </div>
+
+      <div id="grid" class="grid"></div>
+    </div>
+  </main>
+
+  <footer>
+    GMC Defence Services S.r.l. — Castello di Reschio · Accesso Riservato Supervisori
+  </footer>
+
+  <div id="toast">Copiato</div>
+  <script src="credenziali-data.js"></script>
+  <script>
+    let records = [];
+    let currentFilter = "TUTTI";
+    window._filtered = [];
+
+    const b64ToBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+
+    async function decryptVault(pin) {
+      const v = window.RESCHIO_VAULT;
+      if (!v) throw new Error("File credenziali-data.js mancante.");
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: b64ToBytes(v.salt), iterations: v.iterations, hash: "SHA-256" },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["decrypt"]
+      );
+      const plain = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(v.iv) },
+        key,
+        b64ToBytes(v.ciphertext)
+      );
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1400);
+    }
+
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(label + " copiato");
+      } catch {
+        showToast("Errore copia");
+      }
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, (m) => ({
+        "&": "\u0026amp;", "<": "\u0026lt;", ">": "\u0026gt;", '"': "\u0026quot;", "'": "\u0026#39;"
+      }[m]));
+    }
+
+    function render() {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const grid = document.getElementById("grid");
+      const filtered = records.filter((r) => {
+        if (currentFilter !== "TUTTI" && r.posizione !== currentFilter) return false;
+        if (!q) return true;
+        const badgeLabel = r.posizione === "RESCHIO" ? "PC Principale Reschio" : "Laptop GMC";
+        return [r.servizio, r.account, r.dominio, r.sito, r.posizione, badgeLabel].join(" ").toLowerCase().includes(q);
+      });
+
+      window._filtered = filtered;
+
+      grid.innerHTML = filtered.map((r, i) => {
+        const badgeCls = r.posizione === "RESCHIO" ? "badge-reschio" : "badge-gmc";
+        const badgeLabel = r.posizione === "RESCHIO" ? "PC Principale Reschio" : "Laptop GMC";
+        const isUrl = /^https?:\/\//i.test(r.sito);
+        const siteHtml = r.sito
+          ? (isUrl ? `<a href="${esc(r.sito)}" target="_blank" rel="noopener noreferrer">${esc(r.sito)}</a>` : esc(r.sito))
+          : "";
+
+        return `
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">${esc(r.servizio)}</div>
+              <span class="badge ${badgeCls}">${badgeLabel}</span>
+            </div>
+
+            ${r.account ? `
+              <div class="field">
+                <div class="label">Account</div>
+                <div class="value-row">
+                  <span class="value">${esc(r.account)}</span>
+                  <button class="btn btn-sm" data-copy-idx="${i}" data-copy-field="account" data-copy-label="Account" type="button">Copia</button>
+                </div>
+              </div>` : ""}
+
+            ${r.dominio ? `
+              <div class="field">
+                <div class="label">Dominio</div>
+                <div class="value-row">
+                  <span class="value">${esc(r.dominio)}</span>
+                  <button class="btn btn-sm" data-copy-idx="${i}" data-copy-field="dominio" data-copy-label="Dominio" type="button">Copia</button>
+                </div>
+              </div>` : ""}
+
+            <div class="field">
+              <div class="label">Password</div>
+              <div class="value-row">
+                <span class="value" id="pw-${i}" data-hidden="1">${r.password ? "••••••••••" : "—"}</span>
+                ${r.password ? `
+                  <div style="display:flex; gap:6px;">
+                    <button class="btn btn-sm" data-toggle-idx="${i}" type="button">Mostra</button>
+                    <button class="btn btn-sm" data-copy-idx="${i}" data-copy-field="password" data-copy-label="Password" type="button">Copia</button>
+                  </div>` : ""}
+              </div>
+            </div>
+
+            ${siteHtml ? `
+              <div class="field">
+                <div class="label">Sito / App</div>
+                <div class="value">${siteHtml}</div>
+              </div>` : ""}
+
+            <div class="meta">Aggiornamento: ${esc(r.data || "N/D")}</div>
+          </div>`;
+      }).join("");
+    }
+
+    document.getElementById("grid").addEventListener("click", (e) => {
+      const copyBtn = e.target.closest("[data-copy-idx]");
+      if (copyBtn) {
+        const idx = Number(copyBtn.dataset.copyIdx);
+        const field = copyBtn.dataset.copyField;
+        const label = copyBtn.dataset.copyLabel;
+        const r = window._filtered[idx];
+        if (r && r[field]) copyText(r[field], label);
+        return;
+      }
+      const toggleBtn = e.target.closest("[data-toggle-idx]");
+      if (toggleBtn) {
+        const idx = Number(toggleBtn.dataset.toggleIdx);
+        const el = document.getElementById("pw-" + idx);
+        const r = window._filtered[idx];
+        if (!el || !r) return;
+        const hidden = el.dataset.hidden === "1";
+        el.textContent = hidden ? r.password : "••••••••••";
+        el.dataset.hidden = hidden ? "0" : "1";
+        toggleBtn.textContent = hidden ? "Nascondi" : "Mostra";
+      }
+    });
+
+    document.getElementById("unlock-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pin = document.getElementById("pin-input").value;
+      const err = document.getElementById("lock-error");
+      err.textContent = "";
+      try {
+        records = await decryptVault(pin);
+        document.getElementById("pin-input").value = "";
+        document.getElementById("lock-screen").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        document.getElementById("lock-btn").classList.remove("hidden");
+        document.getElementById("meta-updated").textContent =
+          records.length + " servizi · Vault aggiornato: " + (window.RESCHIO_VAULT.updatedAt || "N/D");
+        render();
+      } catch (ex) {
+        console.error(ex);
+        err.textContent = "PIN errato o contesto non sicuro.";
+      }
+    });
+
+    document.getElementById("lock-btn").addEventListener("click", () => {
+      records = [];
+      window._filtered = [];
+      document.getElementById("grid").innerHTML = "";
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("lock-btn").classList.add("hidden");
+      document.getElementById("lock-screen").classList.remove("hidden");
+    });
+
+    document.getElementById("search").addEventListener("input", render);
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+  </script>
+</body>
+</html>
